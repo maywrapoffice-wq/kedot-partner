@@ -345,6 +345,26 @@ button.chip{cursor:pointer;font-family:inherit;line-height:1.3}
 .share::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3v12M7 8l5-5 5 5M5 13v7h14v-7' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3v12M7 8l5-5 5 5M5 13v7h14v-7' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .share.dk{background:transparent;color:var(--chartext);border-color:var(--charline)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:15px;font-weight:700;z-index:60;max-width:calc(100% - 32px);text-align:center}
+.qlead{margin-top:22px;background:var(--white);border:3px solid var(--ink);border-radius:20px;padding:20px;text-align:left;max-width:520px}
+.res .ql-t{font-size:19px;font-weight:900;color:var(--ink);margin-top:0}
+.res .qlead .ql-s{font-size:14px;margin-top:4px}
+.ql-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.ql-row input{width:100%;min-width:0;height:50px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:#FFF;color:var(--ink)}
+.ql-row input:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(242,107,33,.2)}
+.ql-agree{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;font-weight:600;color:var(--ink)}
+.ql-agree input{width:18px;height:18px;accent-color:var(--orange)}
+.ql-pol{margin-left:auto;background:none;border:0;color:var(--sub);text-decoration:underline;font-size:13px;cursor:pointer}
+.ql-go{margin-top:14px;width:100%;height:54px;background:var(--orange);color:#fff;border:3px solid var(--ink);border-radius:999px;font:inherit;font-size:17px;font-weight:900;cursor:pointer}
+.ql-go:disabled{opacity:.6}
+.ql-msg{min-height:18px;margin-top:8px;font-size:14px;font-weight:700;text-align:center}
+.ql-msg.err{color:#D63A2F}
+.ql-ok{margin-top:22px;display:flex;align-items:center;gap:14px;background:var(--white);border:3px solid var(--ink);border-radius:20px;padding:18px 20px;max-width:520px;text-align:left}
+.ql-ok svg{flex:none;width:52px;height:52px}
+.ql-ok b{display:block;font-size:18px;font-weight:900}
+.ql-ok span{display:block;font-size:15px;color:var(--sub);margin-top:4px;font-weight:600}
+@media (max-width:420px){.ql-row{grid-template-columns:1fr}}
+.opt-head{font-size:14px;font-weight:700;color:#CFC7BD;margin-top:6px}
+.opt-head span{color:#9E958C;font-weight:600}
 .res .again{margin-left:10px;background:none;border:0;color:var(--sub);cursor:pointer;font-size:14px}
 .notfor{display:grid;gap:10px}
 .notfor h3{font-size:18px;font-weight:900;margin-bottom:4px}
@@ -782,17 +802,22 @@ form{display:grid;gap:12px}
    </div>
 
    <form id="kpForm" novalidate>
+    <div class="row2">
+     <div class="field"><label for="f-name">이름</label><input id="f-name" name="name" type="text" placeholder="이름" autocomplete="name" required></div>
+     <div class="field"><label for="f-phone">휴대폰 번호</label><input id="f-phone" name="phone" type="tel" placeholder="휴대폰 번호" inputmode="numeric" autocomplete="tel" required></div>
+    </div>
+    <p class="opt-head">더 알려주시면 상담이 빨라져요 <span>(선택)</span></p>
     <div class="field sel"><label for="f-want">가장 원하는 것</label>
-     <select id="f-want" name="want" required>
-      <option value="" disabled selected>지금 가장 원하시는 것은 무엇인가요?</option>
+     <select id="f-want" name="want">
+      <option value="" selected>지금 가장 원하시는 것은 무엇인가요?</option>
       <option>새로운 배움과 성장</option>
       <option>함께할 동료와 소속</option>
       <option>가게 차리기 전에 먼저 해보기</option>
       <option>당장의 수입</option>
      </select></div>
     <div class="field sel"><label for="f-stage">창업 준비 단계</label>
-     <select id="f-stage" name="stage" required>
-      <option value="" disabled selected>지금 창업 준비는 어디까지 오셨나요?</option>
+     <select id="f-stage" name="stage">
+      <option value="" selected>지금 창업 준비는 어디까지 오셨나요?</option>
       <option>가게 자리를 보고 있다</option>
       <option>계약을 앞두고 고민 중이다</option>
       <option>아이템·방향을 정하는 중이다</option>
@@ -800,21 +825,17 @@ form{display:grid;gap:12px}
       <option>아직 막연히 관심만 있다</option>
      </select></div>
     <div class="field sel"><label for="f-budget">자금 규모</label>
-     <select id="f-budget" name="budget" required>
-      <option value="" disabled selected>창업에 생각하신 자금 규모</option>
+     <select id="f-budget" name="budget">
+      <option value="" selected>창업에 생각하신 자금 규모</option>
       <option>3천만 원 미만</option>
       <option>3천만 ~ 5천만 원</option>
       <option>5천만 ~ 1억 원</option>
       <option>1억 원 이상</option>
       <option>아직 정하지 않았다</option>
      </select></div>
-    <div class="row2">
-     <div class="field"><label for="f-name">이름</label><input id="f-name" name="name" type="text" placeholder="이름" autocomplete="name" required></div>
-     <div class="field"><label for="f-phone">휴대폰 번호</label><input id="f-phone" name="phone" type="tel" placeholder="휴대폰 번호" inputmode="numeric" autocomplete="tel" required></div>
-    </div>
     <div class="field sel"><label for="f-time">통화 편한 시간</label>
-     <select id="f-time" name="time" required>
-      <option value="" disabled selected>통화 편한 시간</option>
+     <select id="f-time" name="time">
+      <option value="" selected>통화 편한 시간</option>
       <option>오전 (10시~12시)</option>
       <option>오후 (1시~5시)</option>
       <option>저녁 (6시~8시)</option>
@@ -828,7 +849,7 @@ form{display:grid;gap:12px}
     <p class="ok-name" id="okName"></p>
     <h3>신청이 접수됐습니다</h3>
     <p class="ok-say">내일 중으로<br><b style="white-space:nowrap">직접 전화</b>드리겠습니다.</p>
-    <p class="ok-sub">고르신 통화 시간에 맞춰 연락드려요.</p>
+    <p class="ok-sub">통화 편한 시간을 고르셨다면 그 시간에 맞춰 연락드려요.</p>
     <button type="button" class="ok-again" id="okAgain">다른 분 신청하기</button>
    </div>
   </div>
@@ -868,6 +889,14 @@ form{display:grid;gap:12px}
     budget: "491752715"    // 창업에 생각하신 자금 규모 
   };
   var READY = ['name','phone','want','time','agree','stage','budget'].every(function(k){ return /^\d+$/.test(GFORM[k]); });
+  // 신청 1건 전송: 비어 있는 선택 항목은 보내지 않음
+  function sendLead(d){
+    var body = new URLSearchParams();
+    ['name','phone','want','time','stage','budget'].forEach(function(k){ if (d[k]) body.append('entry.'+GFORM[k], d[k]); });
+    body.append('entry.'+GFORM.agree, '동의합니다.');
+    return fetch(GFORM.action,{method:'POST',mode:'no-cors',body:body});
+  }
+  function fmtPhone(v){ var d = v.replace(/\D/g,'').slice(0,11); return d.length < 4 ? d : d.length < 8 ? d.slice(0,3)+'-'+d.slice(3) : d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7); }
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // 01: 2곳 중 1곳 (음식점·카페 3년 생존율 46.6~53.2%)
@@ -1053,7 +1082,8 @@ form{display:grid;gap:12px}
     } else {
       h = '<h3>상담에서 함께 확인해봐요</h3><p>'+miss.map(function(i){ return '· '+Q[i][0]; }).join('<br>')+'</p><button class="go" type="button" data-go="7">상담에서 물어보기</button>';
     }
-    card.innerHTML = dots(Q.length)+'<div class="res">'+h+'<button class="again" type="button" data-again>다시 하기</button><button class="share" type="button" data-share>가게 차리려는 지인에게 보내기</button></div>';
+    var ql = '<form class="qlead" novalidate><p class="ql-t">이 결과로 바로 상담받기</p><p class="ql-s">이름과 번호만 남겨주시면 다음 날 직접 전화드려요.</p><div class="ql-row"><input name="qname" type="text" placeholder="이름" autocomplete="name" aria-label="이름"><input name="qphone" type="tel" inputmode="numeric" placeholder="휴대폰 번호" autocomplete="tel" aria-label="휴대폰 번호"></div><label class="ql-agree"><input type="checkbox" name="qagree"> 개인정보 수집·이용 동의 <button type="button" class="ql-pol">내용 보기</button></label><button class="ql-go" type="submit">무료 상담 신청</button><p class="ql-msg" aria-live="polite"></p></form>';
+    card.innerHTML = dots(Q.length)+'<div class="res">'+h.replace(/<button class="go"[^>]*>[^<]*<\/button>/,'')+ql+'<button class="again" type="button" data-again>다시 하기</button><button class="share" type="button" data-share>가게 차리려는 지인에게 보내기</button></div>';
   }
   card.addEventListener('click', function(e){
     var a = e.target.closest('[data-a]'); if (a){ SND.tap(); ans.push(a.dataset.a === '1'); ask(); if (ans.length === Q.length) SND.later(SND.rise, 200); return; }
@@ -1061,6 +1091,23 @@ form{display:grid;gap:12px}
     if (e.target.closest('[data-again]')){ ans = []; ask(); }
   });
   ask();
+  card.addEventListener('input', function(e){ if (e.target.name === 'qphone') e.target.value = fmtPhone(e.target.value); });
+  card.addEventListener('click', function(e){ if (e.target.closest('.ql-pol')) document.getElementById('policy').hidden = false; });
+  card.addEventListener('submit', function(e){
+    var f = e.target.closest('.qlead'); if (!f) return; e.preventDefault();
+    var m = f.querySelector('.ql-msg'), nm = f.qname.value.trim();
+    m.className = 'ql-msg err';
+    if (!nm){ m.textContent = '이름을 입력해주세요.'; return; }
+    if (f.qphone.value.replace(/\D/g,'').length < 10){ m.textContent = '휴대폰 번호를 확인해주세요.'; return; }
+    if (!f.qagree.checked){ m.textContent = '개인정보 수집·이용에 동의해주세요.'; return; }
+    if (!READY){ m.textContent = '온라인 신청 접수를 준비하고 있습니다.'; return; }
+    var b = f.querySelector('.ql-go'); b.disabled = true;
+    sendLead({name:nm, phone:f.qphone.value}).then(function(){
+      f.outerHTML = '<div class="ql-ok"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#F26B21" stroke="#2A2623" stroke-width="4"/><path d="M19 33 l9 9 l18 -20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>'+nm.replace(/[<>&]/g,'')+'님, 신청이 접수됐습니다</b><span>내일 중으로 직접 전화드릴게요.</span></div></div>';
+      window.dataLayer = window.dataLayer || []; window.dataLayer.push({event:'kp_submit', from:'quiz'});
+      if (typeof SND !== 'undefined') SND.done();
+    }).catch(function(){ m.textContent = '전송에 실패했습니다. 잠시 후 다시 시도해주세요.'; b.disabled = false; });
+  });
 
   // 05: 딱지를 누르면 그 안에 담긴 것들이 펼쳐짐
   var GAIN = {
@@ -1134,7 +1181,6 @@ form{display:grid;gap:12px}
   form.addEventListener('submit', function(e){
     e.preventDefault();
     msg.className = 'msg err';
-    if (!form.want.value || !form.stage.value || !form.budget.value || !form.time.value){ msg.textContent='선택 항목을 모두 골라주세요.'; return; }
     if (!form.name.value.trim()){ msg.textContent='이름을 입력해주세요.'; return; }
     if (form.phone.value.replace(/\D/g,'').length < 10){ msg.textContent='휴대폰 번호를 확인해주세요.'; return; }
     if (!form.agree.checked){ msg.textContent='개인정보 수집·이용에 동의해주세요.'; return; }
@@ -1150,15 +1196,7 @@ form{display:grid;gap:12px}
       window.dataLayer.push({event:'kp_submit'}); SND.done();
     };
     if (READY){
-      var body = new URLSearchParams();
-      body.append('entry.'+GFORM.name, form.name.value.trim());
-      body.append('entry.'+GFORM.phone, form.phone.value);
-      body.append('entry.'+GFORM.want, form.want.value);
-      body.append('entry.'+GFORM.time, form.time.value);
-      body.append('entry.'+GFORM.agree, '동의합니다.');
-      body.append('entry.'+GFORM.stage, form.stage.value);
-      body.append('entry.'+GFORM.budget, form.budget.value);
-      fetch(GFORM.action,{method:'POST',mode:'no-cors',body:body}).then(done).catch(function(){
+      sendLead({name:form.name.value.trim(), phone:form.phone.value, want:form.want.value, time:form.time.value, stage:form.stage.value, budget:form.budget.value}).then(done).catch(function(){
         msg.textContent='전송에 실패했습니다. 잠시 후 다시 시도해주세요.'; btn.disabled=false;
       });
     } else {
