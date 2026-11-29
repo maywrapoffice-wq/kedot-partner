@@ -979,7 +979,7 @@ form{display:grid;gap:12px}
 
   // 배경음악: 브라우저가 자동 재생을 막으므로 첫 터치·클릭 때 시작, 소리 버튼을 끄면 멈춤
   var BGM = (function(){
-    var a = null, started = false, fadeT = null, TARGET = 0.6;
+    var a = null, started = false, fadeT = null, TARGET = 1;
     function el(){
       if (!a){ a = new Audio('audio/bgm.mp3'); a.loop = true; a.preload = 'none'; a.volume = 0; }
       return a;
