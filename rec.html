@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>가치차림 상담 녹음</title>
+<style>
+  body{margin:0;font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;background:#FAFAFA;color:#1E1E1E}
+  .wrap{padding:22px 20px;text-align:center}
+  h1{font-size:17px;margin:0 0 4px}
+  .who{color:#666;font-size:14px;min-height:20px}
+  .tm{font-size:44px;font-weight:700;margin:18px 0 6px;font-variant-numeric:tabular-nums}
+  .st{font-size:14px;color:#666;min-height:40px;line-height:1.5}
+  .meter{height:8px;background:#EBEBEB;border-radius:4px;overflow:hidden;margin:12px 0 18px}
+  .meter i{display:block;height:100%;width:0;background:#FF7300;transition:width .1s}
+  button{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:10px;padding:14px 0;width:100%;cursor:pointer;color:#fff;background:#C45500}
+  button.stop{background:#9B1C1C}
+  button:disabled{opacity:.5;cursor:default}
+  .note{font-size:12px;color:#8A8A8A;margin-top:14px;line-height:1.5}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#9B1C1C;margin-right:6px;animation:b 1s infinite}
+  @keyframes b{50%{opacity:.2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>가치차림 상담 녹음</h1>
+  <div class="who" id="who"></div>
+  <div class="tm" id="tm">0:00</div>
+  <div class="meter"><i id="lv"></i></div>
+  <div class="st" id="st">CRM과 연결하는 중…</div>
+  <button id="btn" disabled>녹음 시작</button>
+  <div class="note">통화가 끝날 때까지 이 창을 닫지 마세요.<br>녹음은 CRM으로만 보내지고 이 창에는 남지 않습니다.</div>
+</div>
+<script>
+(function(){
+  // CRM(구글 Apps Script 화면)이 연 창에서만 동작한다. CRM 쪽 출처는 *.googleusercontent.com
+  var crm=null,crmOrigin=null,rec=null,stream=null,chunks=[],t0=0,timer=null,ac=null,an=null,sent=false,mime='';
+  var $=function(i){return document.getElementById(i)};
+  function okOrigin(o){return /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(o)||/^https:\/\/script\.google\.com$/.test(o)}
+  function say(m){$('st').innerHTML=m}
+  function post(o,tr){if(crm&&crmOrigin)try{crm.postMessage(o,crmOrigin,tr||[])}catch(e){}}
+  window.addEventListener('message',function(e){
+    if(!okOrigin(e.origin)||e.source!==window.opener)return;
+    var d=e.data||{};
+    if(d.t==='hello'){
+      if(!crm){crm=e.source;crmOrigin=e.origin;$('who').textContent=d.name?d.name+'님 통화':'';post({t:'ready'});start()}
+    }else if(d.t==='stop'){stop()}
+    else if(d.t==='got'){sent=true;say('CRM으로 보냈습니다. 창이 곧 닫힙니다.');setTimeout(function(){window.close()},800)}
+  });
+  if(!window.opener){say('CRM 고객 카드의 [녹음 시작] 버튼으로 열어 주세요.')}
+  function pick(){var c=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4','audio/webm'];for(var i=0;i<c.length;i++)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(c[i]))return c[i];return ''}
+  function start(){
+    if(rec)return;
+    say('마이크 사용을 허용해 주세요.');
+    navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:true,autoGainControl:true}}).then(function(s){
+      stream=s;mime=pick();
+      rec=new MediaRecorder(s,mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});
+      rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+      rec.onstop=finish;
+      rec.start(10000);t0=Date.now();
+      timer=setInterval(function(){var s=Math.round((Date.now()-t0)/1000);$('tm').textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2)},500);
+      meter(s);
+      say('<span class="dot"></span>녹음 중');
+      var b=$('btn');b.disabled=false;b.textContent='녹음 종료';b.className='stop';b.onclick=stop;
+      post({t:'started'});
+    }).catch(function(e){
+      var m=(e&&e.name==='NotAllowedError')?'마이크가 차단돼 있습니다. 주소창 왼쪽 자물쇠 → 마이크 → 허용으로 바꾼 뒤 다시 눌러 주세요.':'마이크를 켤 수 없습니다: '+(e&&e.message||e);
+      say(m);post({t:'error',msg:m});
+    });
+  }
+  function meter(s){
+    try{ac=new (window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(s).connect(an);
+      var buf=new Uint8Array(an.frequencyBinCount);
+      (function loop(){if(!an)return;an.getByteTimeDomainData(buf);var m=0;for(var i=0;i<buf.length;i++)m=Math.max(m,Math.abs(buf[i]-128));$('lv').style.width=Math.min(100,m/1.28)+'%';requestAnimationFrame(loop)})();
+    }catch(e){}
+  }
+  function stop(){
+    if(!rec||rec.state==='inactive')return;
+    $('btn').disabled=true;say('녹음을 마무리하는 중…');
+    rec.stop();
+  }
+  function finish(){
+    clearInterval(timer);
+    try{stream.getTracks().forEach(function(t){t.stop()})}catch(e){}
+    try{an=null;ac&&ac.close()}catch(e){}
+    var sec=Math.round((Date.now()-t0)/1000),type=(mime||'audio/webm').split(';')[0];
+    var blob=new Blob(chunks,{type:type});
+    blob.arrayBuffer().then(function(buf){
+      if(crm&&!crm.closed){say('CRM으로 보내는 중…');post({t:'audio',buf:buf,mime:type,sec:sec},[buf]);
+        setTimeout(function(){if(!sent)backup(blob,'CRM 응답이 없습니다.')},15000);}
+      else backup(blob,'CRM 화면이 닫혀 있습니다.');
+    });
+  }
+  function backup(blob,why){
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='가치차림상담녹음_'+new Date().toISOString().slice(0,16).replace(/[-:T]/g,'')+'.webm';a.textContent='녹음 파일 내려받기';a.style.cssText='display:block;margin-top:10px;color:#C45500;font-weight:700';
+    say(why+' 녹음을 잃지 않도록 파일로 내려받아 두세요.');$('st').appendChild(a);
+  }
+  window.addEventListener('beforeunload',function(e){if(rec&&rec.state==='recording'){e.preventDefault();e.returnValue='';}});
+})();
+</script>
+</body>
+</html>
